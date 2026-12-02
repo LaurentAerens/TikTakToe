@@ -22,6 +22,37 @@ namespace TikTakToe.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("TikTakToe.Models.BotModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<int?>("Depth")
+                        .HasColumnType("integer")
+                        .HasColumnName("depth");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("display_name");
+
+                    b.Property<Guid>("EngineCapabilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("engine_capability_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EngineCapabilityId");
+
+                    b.ToTable("bots", (string)null);
+                });
+
             modelBuilder.Entity("TikTakToe.Models.EngineCapabilityModel", b =>
                 {
                     b.Property<Guid>("Id")
@@ -248,6 +279,25 @@ namespace TikTakToe.Migrations
                         .HasFilter("\"is_engine\" = TRUE AND \"external_id\" IS NOT NULL");
 
                     b.ToTable("players", (string)null);
+                });
+
+            modelBuilder.Entity("TikTakToe.Models.BotModel", b =>
+                {
+                    b.HasOne("TikTakToe.Models.EngineCapabilityModel", "EngineCapability")
+                        .WithMany()
+                        .HasForeignKey("EngineCapabilityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TikTakToe.Models.PlayerModel", "Player")
+                        .WithOne()
+                        .HasForeignKey("TikTakToe.Models.BotModel", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EngineCapability");
+
+                    b.Navigation("Player");
                 });
 
             modelBuilder.Entity("TikTakToe.Models.EngineMoveJobModel", b =>
